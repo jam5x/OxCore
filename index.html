@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OxCore</title>
+<style>
+body{font:15px system-ui,sans-serif;background:#0d1420;color:#e8edf5;max-width:760px;margin:auto;padding:20px}
+h1{color:#5aa2ff}section{background:#162032;border:1px solid #263450;border-radius:10px;padding:16px;margin:12px 0}
+input,select,button{font:inherit;padding:9px;border-radius:7px;border:1px solid #33456a;background:#0d1420;color:inherit;margin:3px}
+button{background:#2563eb;border:0;cursor:pointer}pre{white-space:pre-wrap;word-break:break-all}td{padding:4px 14px 4px 0}
+</style></head><body>
+<h1>OxCore</h1>
+<button id="login">Log in with Discord</button>
+<div id="app" hidden>
+<button id="logout">Log out</button>
+<section><h3>Sign up your server</h3><input id="ox" type="password" placeholder="Oxford server key"><button id="reg">Register</button></section>
+<section><h3>Dashboard</h3><select id="srv"></select><button id="load">Load players</button><table id="players"></table>
+<input id="cmd" placeholder="kick Username reason" size="30"><button id="run">Run</button></section>
+<section id="owner"><h3>Staff and API key</h3><input id="did" placeholder="Discord user ID">
+<select id="role"><option>mod</option><option>admin</option><option>remove</option></select><button id="staff">Save</button>
+<button id="rot">New API key</button></section>
+</div>
+<pre id="msg"></pre>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const URL_ = "https://efxhtxgsacwfocbsedcu.supabase.co";
+const KEY = "sb_publishable_Fjk7jFK5NEXYoB2UAfP3ug_wwI7sz__";
+const sb = supabase.createClient(URL_, KEY);
+const $ = (id) => document.getElementById(id);
+let token, servers = [];
+const say = (m) => ($("msg").textContent = typeof m === "string" ? m : JSON.stringify(m, null, 2));
+async function api(path, body) {
+  const r = await fetch(URL_ + "/functions/v1/api" + path, {
+    method: body ? "POST" : "GET",
+    headers: { authorization: "Bearer " + token, apikey: KEY, "content-type": "application/json" },
+    body: body && JSON.stringify(body),
+  });
+  const d = await r.json();
+  if (!r.ok) { say(d.error || d.message || d); throw 0; }
+  return d;
+}
+const q = (p) => p + "?server=" + $("srv").value;
+const showOwner = () => ($("owner").hidden = servers.find((s) => s.id === $("srv").value)?.role !== "owner");
+async function refresh() {
+  servers = await api("/servers");
+  $("srv").replaceChildren(...servers.map((s) => new Option(s.name + " (" + s.role + ")", s.id)));
+  showOwner();
+}
+const showKey = (d) => say("API key (shown once, copy it now):\n" + d.apiKey);
+$("srv").onchange = () => { showOwner(); $("players").replaceChildren(); };
+$("login").onclick = () => sb.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin + location.pathname } });
+$("logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$("reg").onclick = async () => { showKey(await api("/servers", { oxfdKey: $("ox").value.trim() })); $("ox").value = ""; refresh(); };
+$("load").onclick = async () => {
+  const d = await api(q("/players"));
+  $("players").replaceChildren(...(d.Players || []).map((p) => {
+    const tr = document.createElement("tr");
+    for (const v of [p.Username, p.Team, p.Callsign, p.Location?.Road]) tr.insertCell().textContent = v ?? "-";
+    return tr;
+  }));
+  say(d.Online ? d.Players.length + " online" : "Server is offline");
+};
+$("run").onclick = async () => say((await api(q("/command"), { command: $("cmd").value })).Message);
+$("staff").onclick = async () => { await api(q("/staff"), { discordId: $("did").value.trim(), role: $("role").value }); say("Saved"); };
+$("rot").onclick = async () => { if (this.armed) return showKey(await api(q("/key"), {})); this.armed = true; say("Click again to replace the old key"); };
+sb.auth.onAuthStateChange((_e, s) => {
+  if (!s || token) { token = s?.access_token; return; }
+  token = s.access_token; $("app").hidden = false; $("login").hidden = true;
+  setTimeout(refresh);
+});
+</script></body></html>
