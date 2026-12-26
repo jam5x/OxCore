@@ -1,68 +1,90 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OxCore</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-body{font:15px system-ui,sans-serif;background:#0d1420;color:#e8edf5;max-width:760px;margin:auto;padding:20px}
-h1{color:#5aa2ff}section{background:#162032;border:1px solid #263450;border-radius:10px;padding:16px;margin:12px 0}
-input,select,button{font:inherit;padding:9px;border-radius:7px;border:1px solid #33456a;background:#0d1420;color:inherit;margin:3px}
-button{background:#2563eb;border:0;cursor:pointer}pre{white-space:pre-wrap;word-break:break-all}td{padding:4px 14px 4px 0}
+:root{--bg:#0f1115;--panel:#171a21;--line:#272c36;--ink:#e7e9ee;--dim:#8b93a3;--hi:#4f7cff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:14px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:10px;align-items:center;padding:12px 24px;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0 auto 0 0}h2{font-size:15px;margin:24px 0 10px}
+input,select,button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button{cursor:pointer}button:hover{border-color:var(--hi)}button.go{background:var(--hi);border-color:var(--hi);color:#fff;font-weight:600}
+:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#hero{max-width:380px;margin:14vh auto;padding:28px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px}#hero h2{font-size:22px;margin-top:0}#hero p{color:var(--dim)}
+#app{display:grid;grid-template-columns:190px minmax(0,1fr);gap:28px;max-width:1200px;margin:auto;padding:20px 24px 90px}
+nav{display:flex;flex-direction:column;gap:2px;grid-row:1/span 9;align-self:start}nav button{background:none;border:0;text-align:left;color:var(--dim)}nav button.on{background:var(--panel);color:var(--ink);font-weight:600}
+section[data-t]{grid-column:2}section[data-t]>h2:first-child{margin-top:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--dim)}.n{display:block;font-size:24px;font-weight:600;color:var(--ink)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:10px 14px;border-top:1px solid var(--line);white-space:nowrap}tr:first-child>*{border-top:0}th{color:var(--dim);font-weight:500}
+svg{width:100%;max-height:72vh;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#msg{position:fixed;bottom:16px;right:16px;max-width:min(440px,90vw);background:var(--panel);border:1px solid var(--hi);padding:12px 16px;border-radius:10px;white-space:pre-wrap;word-break:break-all}#msg:empty{display:none}
+@media(max-width:700px){#app{grid-template-columns:minmax(0,1fr);padding:14px 14px 90px}nav{flex-direction:row;overflow-x:auto;grid-row:auto}section[data-t]{grid-column:1}}
 </style></head><body>
-<h1>OxCore</h1>
-<button id="login">Log in with Discord</button>
-<div id="app" hidden>
-<button id="logout">Log out</button>
-<section><h3>Sign up your server</h3><input id="ox" type="password" placeholder="Oxford server key"><button id="reg">Register</button></section>
-<section><h3>Dashboard</h3><select id="srv"></select><button id="load">Load players</button><table id="players"></table>
-<input id="cmd" placeholder="kick Username reason" size="30"><button id="run">Run</button></section>
-<section id="owner"><h3>Staff and API key</h3><input id="did" placeholder="Discord user ID">
-<select id="role"><option>mod</option><option>admin</option><option>remove</option></select><button id="staff">Save</button>
-<button id="rot">New API key</button></section>
-</div>
-<pre id="msg"></pre>
+<header><h1>OxCore</h1><select id="srv" hidden aria-label="Server"></select><button id="logout" hidden>Log out</button></header>
+<section id="hero"><h2>Sign in to OxCore</h2><p>Live tracker, map, logs, commands and staff for your Oxford server.</p><button class="go" id="login">Log in with Discord</button></section>
+<main id="app" hidden>
+<nav id="nav"></nav>
+<section data-t="Tracker"><div class="stats" id="stats"></div><h2>Players</h2><div class="row"><input id="find" placeholder="Search name, team or callsign"></div><div class="scroll"><table id="players"></table></div><h2>Vehicles</h2><div class="scroll"><table id="vehicles"></table></div></section>
+<section data-t="Map"><h2>Live map</h2><svg id="map" viewBox="-7000 -3300 8700 7400" role="img" aria-label="Player positions"></svg></section>
+<section data-t="Logs"><h2>Mod calls</h2><div class="scroll"><table id="calls"></table></div><h2>Kills</h2><div class="scroll"><table id="kills"></table></div><h2>Joins and leaves</h2><div class="scroll"><table id="joins"></table></div></section>
+<section data-t="Commands"><h2>Run a command</h2><div class="row"><input id="cmd" size="36" placeholder="kick Username reason"><button class="go" id="run">Run command</button></div></section>
+<section data-t="Staff"><h2>Staff</h2><div class="scroll"><table id="team"></table></div><div id="manage"><h2>Add or remove staff</h2><div class="row"><input id="did" placeholder="Discord user ID"><select id="role"><option>mod</option><option>admin</option><option>remove</option></select><button class="go" id="save">Save staff</button></div></div></section>
+<section data-t="Setup"><h2>Register a server</h2><div class="row"><input id="ox" type="password" placeholder="Oxford server key"><button class="go" id="reg">Register server</button></div><h2>API key for the bot</h2><button id="rot">Make a new key</button></section>
+</main>
+<div id="msg" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const URL_ = "https://efxhtxgsacwfocbsedcu.supabase.co";
-const KEY = "sb_publishable_Fjk7jFK5NEXYoB2UAfP3ug_wwI7sz__";
-const sb = supabase.createClient(URL_, KEY);
-const $ = (id) => document.getElementById(id);
-let token, servers = [];
-const say = (m) => ($("msg").textContent = typeof m === "string" ? m : JSON.stringify(m, null, 2));
-async function api(path, body) {
-  const r = await fetch(URL_ + "/functions/v1/api" + path, {
-    method: body ? "POST" : "GET",
-    headers: { authorization: "Bearer " + token, apikey: KEY, "content-type": "application/json" },
-    body: body && JSON.stringify(body),
-  });
-  const d = await r.json();
-  if (!r.ok) { say(d.error || d.message || d); throw 0; }
+const BASE="https://efxhtxgsacwfocbsedcu.supabase.co",KEY="sb_publishable_Fjk7jFK5NEXYoB2UAfP3ug_wwI7sz__";
+const sb=supabase.createClient(BASE,KEY),$=id=>document.getElementById(id);
+const COL={Police:"#3aa0ff",Ambulance:"#4ade80",Fire:"#ff5d52",Highways:"#ffa52b",Dispatch:"#c58cff",Civilian:"#e7e9ee",Jailed:"#8b95a8"};
+let token,servers=[],data={},tab="Tracker",timer;
+const say=m=>{$("msg").textContent=m;clearTimeout(timer);if(!m.startsWith("API key"))timer=setTimeout(()=>$("msg").textContent="",6000)};
+$("msg").onclick=()=>say("");
+async function call(path,body){
+  const r=await fetch(BASE+"/functions/v1/"+path,{method:body?"POST":"GET",headers:{authorization:"Bearer "+token,apikey:KEY,"content-type":"application/json"},body:body&&JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok){say(d.error||d.message||"Request failed");throw 0}
   return d;
 }
-const q = (p) => p + "?server=" + $("srv").value;
-const showOwner = () => ($("owner").hidden = servers.find((s) => s.id === $("srv").value)?.role !== "owner");
-async function refresh() {
-  servers = await api("/servers");
-  $("srv").replaceChildren(...servers.map((s) => new Option(s.name + " (" + s.role + ")", s.id)));
-  showOwner();
+const sid=()=>$("srv").value,me=()=>servers.find(s=>s.id===sid());
+function table(id,heads,rows){
+  const t=$(id);t.replaceChildren();
+  const h=t.insertRow();heads.forEach(x=>h.appendChild(document.createElement("th")).textContent=x);
+  rows.forEach(r=>{const tr=t.insertRow();r.forEach(v=>tr.insertCell().textContent=v??"-")});
+  if(!rows.length){const c=t.insertRow().insertCell();c.colSpan=heads.length;c.textContent="Nothing to show yet"}
 }
-const showKey = (d) => say("API key (shown once, copy it now):\n" + d.apiKey);
-$("srv").onchange = () => { showOwner(); $("players").replaceChildren(); };
-$("login").onclick = () => sb.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin + location.pathname } });
-$("logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
-$("reg").onclick = async () => { showKey(await api("/servers", { oxfdKey: $("ox").value.trim() })); $("ox").value = ""; refresh(); };
-$("load").onclick = async () => {
-  const d = await api(q("/players"));
-  $("players").replaceChildren(...(d.Players || []).map((p) => {
-    const tr = document.createElement("tr");
-    for (const v of [p.Username, p.Team, p.Callsign, p.Location?.Road]) tr.insertCell().textContent = v ?? "-";
-    return tr;
-  }));
-  say(d.Online ? d.Players.length + " online" : "Server is offline");
-};
-$("run").onclick = async () => say((await api(q("/command"), { command: $("cmd").value })).Message);
-$("staff").onclick = async () => { await api(q("/staff"), { discordId: $("did").value.trim(), role: $("role").value }); say("Saved"); };
-$("rot").onclick = async () => { if (this.armed) return showKey(await api(q("/key"), {})); this.armed = true; say("Click again to replace the old key"); };
-sb.auth.onAuthStateChange((_e, s) => {
-  if (!s || token) { token = s?.access_token; return; }
-  token = s.access_token; $("app").hidden = false; $("login").hidden = true;
-  setTimeout(refresh);
-});
+const time=s=>new Date(s*1000).toLocaleTimeString("en-GB");
+function draw(){
+  const P=data.Players||[],V=data.Vehicles||[],C=data.ModCalls||[],f=$("find").value.toLowerCase();
+  $("stats").replaceChildren(...[["Server",data.Online?"Online":"Offline"],["Players",P.length],["Police",P.filter(p=>p.Team==="Police").length],["Vehicles",V.length],["Open mod calls",C.filter(c=>!c.ResolvedAt).length]].map(([k,v])=>{const d=document.createElement("div"),n=document.createElement("span");n.className="n";n.textContent=v;d.append(n,k);return d}));
+  table("players",["Name","Team","Callsign","Road","Health","Wanted"],P.filter(p=>[p.Username,p.Team,p.Callsign].join(" ").toLowerCase().includes(f)).map(p=>[p.Username,p.Team,p.Callsign,p.Location?.Road,p.Health,p.Wanted?.Level]));
+  table("vehicles",["Plate","Model","Team","Speed","Road"],V.map(v=>[v.Plate,v.Model,v.Team,v.SpeedMph+" mph",v.Location?.Road]));
+  table("calls",["Time","Caller","Status"],C.map(c=>[time(c.At),c.CallerUsername,c.ResolvedAt?"Resolved":"Open"]));
+  table("kills",["Time","Killer","Victim","Weapon"],(data.KillLogs||[]).map(k=>[time(k.At),k.KillerUsername,k.VictimUsername,k.Weapon]));
+  table("joins",["Time","Player","Event"],(data.JoinLogs||[]).map(j=>[time(j.At),j.Username,j.Type]));
+  const el=(n,a,t)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;return e};
+  const g=[];for(let x=-7000;x<=1700;x+=500)g.push(el("path",{d:`M${x} -3300V4100`,stroke:"#272c36","stroke-width":8}));
+  for(let z=-3300;z<=4100;z+=500)g.push(el("path",{d:`M-7000 ${z}H1700`,stroke:"#272c36","stroke-width":8}));
+  P.filter(p=>p.Position).forEach(p=>{const [x,,z]=p.Position,c=el("circle",{cx:x,cy:z,r:60,fill:COL[p.Team]||"#fff"});c.append(el("title",{},p.Username+", "+p.Team));g.push(c,el("text",{x:x+80,y:z+40,fill:"#e7e9ee","font-size":120},p.Callsign||p.Username))});
+  $("map").replaceChildren(...g);
+}
+async function live(){if(!sid())return;const id=sid(),d=await call("live?server="+id);if(id===sid()){data=d;draw()}}
+async function staff(){const list=await call("live?staff=1&server="+sid());table("team",["Discord ID","Rank"],list.map(s=>[s.discord_id,s.role]))}
+function show(t){tab=t;document.querySelectorAll("[data-t]").forEach(s=>s.hidden=s.dataset.t!==t);[...$("nav").children].forEach(b=>b.classList.toggle("on",b.textContent===t));if(t==="Staff"&&sid())staff()}
+["Tracker","Map","Logs","Commands","Staff","Setup"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(t);$("nav").append(b)});
+function pick(){data={};draw();$("manage").hidden=$("rot").hidden=me()?.role!=="owner";live();if(tab==="Staff")staff()}
+async function refresh(){servers=await call("api/servers");$("srv").replaceChildren(...servers.map(s=>new Option(s.name+" ("+s.role+")",s.id)));$("srv").hidden=!servers.length;show(servers.length?"Tracker":"Setup");pick()}
+const key=d=>say("API key, shown once. Copy it, then tap here to close.\n"+d.apiKey);
+const q=p=>"api/"+p+"?server="+sid();
+$("srv").onchange=pick;$("find").oninput=draw;
+$("login").onclick=()=>sb.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+location.pathname}});
+$("logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
+$("run").onclick=async()=>say((await call(q("command"),{command:$("cmd").value})).Message||"Sent");
+$("save").onclick=async()=>{await call(q("staff"),{discordId:$("did").value.trim(),role:$("role").value});say("Staff saved");staff()};
+$("reg").onclick=async()=>{const d=await call("api/servers",{oxfdKey:$("ox").value.trim()});$("ox").value="";await refresh();key(d)};
+let armed=0;$("rot").onclick=async()=>{if(Date.now()-armed>5000){armed=Date.now();return say("Press again to replace the old key")}armed=0;key(await call(q("key"),{}))};
+sb.auth.onAuthStateChange((_e,s)=>{const first=!token;token=s?.access_token;if(first&&token){$("hero").hidden=true;$("app").hidden=$("logout").hidden=false;setTimeout(refresh)}});
+setInterval(()=>{if(token&&!document.hidden&&["Tracker","Map","Logs"].includes(tab))live()},5000);
 </script></body></html>
