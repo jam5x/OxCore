@@ -28,8 +28,10 @@ svg{width:100%;max-height:72vh;background:var(--panel);border:1px solid var(--li
 <nav id="nav"></nav>
 <section data-t="Tracker"><div class="stats" id="stats"></div><h2>Players</h2><div class="row"><input id="find" placeholder="Search name, team or callsign"></div><div class="scroll"><table id="players"></table></div><h2>Vehicles</h2><div class="scroll"><table id="vehicles"></table></div></section>
 <section data-t="Map"><h2>Live map</h2><svg id="map" viewBox="-7000 -3300 8700 7400" role="img" aria-label="Player positions"></svg></section>
+<section data-t="Incidents"><h2>Open incidents</h2><div class="scroll"><table id="inc"></table></div><h2>Robberies</h2><div class="scroll"><table id="rob"></table></div></section>
+<section data-t="Bans"><h2>Bans</h2><div class="scroll"><table id="bans"></table></div></section>
 <section data-t="Logs"><h2>Mod calls</h2><div class="scroll"><table id="calls"></table></div><h2>Kills</h2><div class="scroll"><table id="kills"></table></div><h2>Joins and leaves</h2><div class="scroll"><table id="joins"></table></div></section>
-<section data-t="Commands"><h2>Run a command</h2><div class="row"><input id="cmd" size="36" placeholder="kick Username reason"><button class="go" id="run">Run command</button></div></section>
+<section data-t="Commands"><h2>Quick actions</h2><div class="row"><button data-c="announce" data-a="Announcement">Announce</button><button data-c="alert" data-a="Alert message">Alert</button><button data-c="radio Police" data-a="Radio message to Police">Police radio</button><button data-c="weather" data-a="Clear, Rain, Snow or Thunderstorm">Weather</button><button data-c="speedlimit" data-a="Speed limit in mph">Speed limit</button><button data-c="setmessage" data-a="Pinned message">Pin message</button></div><h2>Run a command</h2><div class="row"><input id="cmd" size="36" placeholder="kick Username reason"><button class="go" id="run">Run command</button></div></section>
 <section data-t="Staff"><h2>Staff</h2><div class="scroll"><table id="team"></table></div><div id="manage"><h2>Add or remove staff</h2><div class="row"><input id="did" placeholder="Discord user ID"><select id="role"><option>mod</option><option>admin</option><option>remove</option></select><button class="go" id="save">Save staff</button></div></div></section>
 <section data-t="Setup"><h2>Register a server</h2><div class="row"><input id="ox" type="password" placeholder="Oxford server key"><button class="go" id="reg">Register server</button></div><h2>API key for the bot</h2><button id="rot">Make a new key</button></section>
 </main>
@@ -52,18 +54,32 @@ const sid=()=>$("srv").value,me=()=>servers.find(s=>s.id===sid());
 function table(id,heads,rows){
   const t=$(id);t.replaceChildren();
   const h=t.insertRow();heads.forEach(x=>h.appendChild(document.createElement("th")).textContent=x);
-  rows.forEach(r=>{const tr=t.insertRow();r.forEach(v=>tr.insertCell().textContent=v??"-")});
+  rows.forEach(r=>{const tr=t.insertRow();r.forEach(v=>{const c=tr.insertCell();if(v instanceof Node)c.append(v);else c.textContent=v??"-"})});
   if(!rows.length){const c=t.insertRow().insertCell();c.colSpan=heads.length;c.textContent="Nothing to show yet"}
 }
+let lastOpen=0;
+const btn=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;return b};
+const send=async c=>say((await call(q("command"),{command:c})).Message||"Sent");
+const ask=(label,f)=>{const v=prompt(label);if(v&&v.trim())send(f(v.trim()))};
+function acts(u){const d=document.createElement("div");d.append(
+  btn("Kick",()=>ask("Reason for kicking "+u,v=>"kick "+u+" "+v)),
+  btn("Ban",()=>ask("Reason and length for "+u+", e.g. RDM 7d",v=>"ban "+u+" "+v)),
+  btn("PM",()=>ask("Message to "+u,v=>"pm "+u+" "+v)),
+  btn("Wanted",()=>ask("Wanted level 1 to 3 for "+u,v=>"wanted "+u+" "+v)));return d}
 const time=s=>new Date(s*1000).toLocaleTimeString("en-GB");
 function draw(){
   const P=data.Players||[],V=data.Vehicles||[],C=data.ModCalls||[],f=$("find").value.toLowerCase();
   $("stats").replaceChildren(...[["Server",data.Online?"Online":"Offline"],["Players",P.length],["Police",P.filter(p=>p.Team==="Police").length],["Vehicles",V.length],["Open mod calls",C.filter(c=>!c.ResolvedAt).length]].map(([k,v])=>{const d=document.createElement("div"),n=document.createElement("span");n.className="n";n.textContent=v;d.append(n,k);return d}));
-  table("players",["Name","Team","Callsign","Road","Health","Wanted"],P.filter(p=>[p.Username,p.Team,p.Callsign].join(" ").toLowerCase().includes(f)).map(p=>[p.Username,p.Team,p.Callsign,p.Location?.Road,p.Health,p.Wanted?.Level]));
+  table("players",["Name","Team","Callsign","Road","Health","Wanted","Actions"],P.filter(p=>[p.Username,p.Team,p.Callsign].join(" ").toLowerCase().includes(f)).map(p=>[p.Username,p.Team,p.Callsign,p.Location?.Road,p.Health,p.Wanted?.Level,acts(p.Username)]));
   table("vehicles",["Plate","Model","Team","Speed","Road"],V.map(v=>[v.Plate,v.Model,v.Team,v.SpeedMph+" mph",v.Location?.Road]));
   table("calls",["Time","Caller","Status"],C.map(c=>[time(c.At),c.CallerUsername,c.ResolvedAt?"Resolved":"Open"]));
   table("kills",["Time","Killer","Victim","Weapon"],(data.KillLogs||[]).map(k=>[time(k.At),k.KillerUsername,k.VictimUsername,k.Weapon]));
   table("joins",["Time","Player","Event"],(data.JoinLogs||[]).map(j=>[time(j.At),j.Username,j.Type]));
+  table("inc",["Priority","Type","Place","Team","Responders"],(data.Incidents?.Open||[]).map(i=>[i.Priority,i.Type,i.Place,i.Team,i.Responders.length]));
+  table("rob",["Location","State","Stage","Robbers"],(data.Robberies||[]).map(r=>[r.DisplayName,r.State,r.Stage,r.Robbers?.length]));
+  table("bans",["Player","Reason","Banned by","Until",""],(data.Bans?.List||[]).map(b=>[b.Username,b.Reason,b.BannedBy,b.ExpiresAt?new Date(b.ExpiresAt*1000).toLocaleDateString("en-GB"):"Permanent",btn("Unban",()=>confirm("Unban "+b.Username+"?")&&send("unban "+b.Username))]));
+  const open=C.filter(c=>!c.ResolvedAt).length;document.title=(open?"("+open+") ":"")+"OxCore";
+  if(open>lastOpen)say("New mod call");lastOpen=open;
   const el=(n,a,t)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;return e};
   const g=[];for(let x=-7000;x<=1700;x+=500)g.push(el("path",{d:`M${x} -3300V4100`,stroke:"#272c36","stroke-width":8}));
   for(let z=-3300;z<=4100;z+=500)g.push(el("path",{d:`M-7000 ${z}H1700`,stroke:"#272c36","stroke-width":8}));
@@ -73,11 +89,12 @@ function draw(){
 async function live(){if(!sid())return;const id=sid(),d=await call("live?server="+id);if(id===sid()){data=d;draw()}}
 async function staff(){const list=await call("live?staff=1&server="+sid());table("team",["Discord ID","Rank"],list.map(s=>[s.discord_id,s.role]))}
 function show(t){tab=t;document.querySelectorAll("[data-t]").forEach(s=>s.hidden=s.dataset.t!==t);[...$("nav").children].forEach(b=>b.classList.toggle("on",b.textContent===t));if(t==="Staff"&&sid())staff()}
-["Tracker","Map","Logs","Commands","Staff","Setup"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(t);$("nav").append(b)});
+["Tracker","Map","Incidents","Bans","Logs","Commands","Staff","Setup"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(t);$("nav").append(b)});
 function pick(){data={};draw();$("manage").hidden=$("rot").hidden=me()?.role!=="owner";live();if(tab==="Staff")staff()}
 async function refresh(){servers=await call("api/servers");$("srv").replaceChildren(...servers.map(s=>new Option(s.name+" ("+s.role+")",s.id)));$("srv").hidden=!servers.length;show(servers.length?"Tracker":"Setup");pick()}
 const key=d=>say("API key, shown once. Copy it, then tap here to close.\n"+d.apiKey);
 const q=p=>"api/"+p+"?server="+sid();
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>ask(b.dataset.a,v=>b.dataset.c+" "+v));
 $("srv").onchange=pick;$("find").oninput=draw;
 $("login").onclick=()=>sb.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+location.pathname}});
 $("logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
@@ -86,5 +103,5 @@ $("save").onclick=async()=>{await call(q("staff"),{discordId:$("did").value.trim
 $("reg").onclick=async()=>{const d=await call("api/servers",{oxfdKey:$("ox").value.trim()});$("ox").value="";await refresh();key(d)};
 let armed=0;$("rot").onclick=async()=>{if(Date.now()-armed>5000){armed=Date.now();return say("Press again to replace the old key")}armed=0;key(await call(q("key"),{}))};
 sb.auth.onAuthStateChange((_e,s)=>{const first=!token;token=s?.access_token;if(first&&token){$("hero").hidden=true;$("app").hidden=$("logout").hidden=false;setTimeout(refresh)}});
-setInterval(()=>{if(token&&!document.hidden&&["Tracker","Map","Logs"].includes(tab))live()},5000);
+setInterval(()=>{if(token&&!document.hidden&&["Tracker","Map","Incidents","Bans","Logs"].includes(tab))live()},5000);
 </script></body></html>
