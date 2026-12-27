@@ -21,18 +21,52 @@ svg{width:100%;max-height:72vh;background:var(--panel);border:1px solid var(--li
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 #msg{position:fixed;bottom:16px;right:16px;max-width:min(440px,90vw);background:var(--panel);border:1px solid var(--hi);padding:12px 16px;border-radius:10px;white-space:pre-wrap;word-break:break-all}#msg:empty{display:none}
 @media(max-width:700px){#app{grid-template-columns:minmax(0,1fr);padding:14px 14px 90px}nav{flex-direction:row;overflow-x:auto;grid-row:auto}section[data-t]{grid-column:1}}
-</style></head><body>
+html{scroll-behavior:smooth}
+body{background:radial-gradient(900px 500px at 75% -5%,#1d2f6b66,transparent),#0b0d13;min-height:100vh}
+header{position:sticky;top:0;backdrop-filter:blur(10px);background:#0b0d13cc;z-index:5}h1{cursor:pointer;font-size:20px;font-weight:700}
+h1:before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:linear-gradient(135deg,#4f7cff,#9a5cff);margin-right:9px}
+#hero{max-width:1080px;margin:auto;padding:20px 24px 40px;text-align:left;background:none;border:0}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:48px;align-items:center;padding:56px 0}
+#hero .top h2{font-size:clamp(36px,5vw,56px);line-height:1.08;letter-spacing:-.03em;margin:14px 0}em{font-style:normal;color:#7ea0ff}
+small{border:1px solid var(--line);border-radius:99px;padding:5px 12px;color:var(--dim)}#hero p{font-size:16px;color:var(--dim)}a{color:#7ea0ff;margin-left:12px}
+#hero>h2{font-size:28px;text-align:center;margin:56px 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+article,.mock,details{background:linear-gradient(160deg,#1a1f2c,#13161f);border:1px solid var(--line);border-radius:16px;padding:22px}
+article:hover{border-color:var(--hi);transform:translateY(-3px);transition:.2s}article i{font-style:normal;font-size:24px}article h3{margin:10px 0 4px}#hero article p{margin:0;font-size:14px}
+.mock{box-shadow:0 30px 80px #0008}.mock h4{margin:0 0 8px;color:var(--dim)}.mock p{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px}.mock b{width:9px;height:9px;border-radius:9px}.mock span{margin-left:auto}
+details{margin-bottom:10px;padding:16px 20px}summary{cursor:pointer;font-weight:600}footer{text-align:center;color:var(--dim);margin-top:56px;border-top:1px solid var(--line);padding-top:22px}
+.stats div,.scroll,svg{border-radius:14px}.stats div{background:linear-gradient(160deg,#1a2138,#141821);border-top:2px solid var(--hi)}tbody tr:hover{background:#4f7cff14}td button{padding:4px 9px;margin-right:4px;font-size:12px}
+#map{touch-action:none;cursor:grab;height:70vh;background:#0e2233}
+.set{display:flex;flex-wrap:wrap;gap:14px 26px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.compact td,.compact th{padding:4px 10px;font-size:12px}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--hi);z-index:9}
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .7s,transform .7s}.reveal.in{opacity:1;transform:none}
+section[data-t]{animation:fade .35s}@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+.mock{animation:float 7s ease-in-out infinite}@keyframes float{50%{translate:0 -10px}}
+.still *{animation:none!important;transition:none!important}.still .reveal{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+[data-theme=light]{--bg:#f4f6fb;--panel:#fff;--line:#dbe0ea;--ink:#141925;--dim:#5b6475}
+[data-theme=light] body{background:var(--bg)}[data-theme=light] header{background:#fffd}[data-theme=light] :is(article,.mock,details,.stats div){background:#fff}
+</style></head><body><div id="bar"></div>
 <header><h1>OxCore</h1><select id="srv" hidden aria-label="Server"></select><button id="logout" hidden>Log out</button></header>
-<section id="hero"><h2>Sign in to OxCore</h2><p>Live tracker, map, logs, commands and staff for your Oxford server.</p><button class="go" id="login">Log in with Discord</button></section>
+<section id="hero">
+<div class="top"><div><small>Built for Oxford Roleplay servers</small><h2>Run your whole server from <em>one control room</em></h2><p>Live tracking, moderation, staff ranks and a Discord bot, all behind your Discord login.</p><button class="go" id="login">Log in with Discord</button> <a href="#features">See features</a></div>
+<div class="mock"><h4>Dashboard preview (example)</h4><p><b style="background:#3aa0ff"></b>PC Example<span>Police</span></p><p><b style="background:#4ade80"></b>Medic Example<span>Ambulance</span></p><p><b style="background:#e7e9ee"></b>Driver Example<span>Civilian</span></p><div><button>Kick</button> <button>PM</button> <button>Wanted</button></div></div></div>
+<h2 id="features">Everything your staff team needs</h2><div class="grid"><article><i>📡</i><h3>Live tracker</h3><p>See who is on, their team, callsign, road and vehicle, refreshed every few seconds.</p></article><article><i>🗺️</i><h3>Live map</h3><p>Follow player positions across the server, coloured by team.</p></article><article><i>🛡️</i><h3>Moderation</h3><p>Kick, ban, message and set wanted levels straight from the player list.</p></article><article><i>🚨</i><h3>Incidents and logs</h3><p>Open calls, robberies, mod calls, kills and joins in one place.</p></article><article><i>👥</i><h3>Staff ranks</h3><p>Give admins and mods their own access. Each rank only runs what it should.</p></article><article><i>🤖</i><h3>Discord bot</h3><p>Slash commands that know who you are from your Discord account.</p></article></div>
+<h2>Set up in three steps</h2><div class="grid"><article><i>1</i><h3>Log in</h3><p>Use your Discord account. No new password.</p></article><article><i>2</i><h3>Add your server</h3><p>Paste your Oxford server key once.</p></article><article><i>3</i><h3>Run it</h3><p>Add your staff and manage from the web or Discord.</p></article></div>
+<h2>Questions</h2><details><summary>Is my server key safe?</summary><p>It is stored on the server side and never sent back to the browser. API keys are stored hashed.</p></details><details><summary>Can my staff use it?</summary><p>Yes. Add their Discord user ID and pick admin or mod.</p></details><details><summary>What do I need?</summary><p>An Oxford server with API access, and a Discord account.</p></details>
+<footer>OxCore is a community project and is not affiliated with Oxford Roleplay.</footer>
+</section>
 <main id="app" hidden>
 <nav id="nav"></nav>
 <section data-t="Tracker"><div class="stats" id="stats"></div><h2>Players</h2><div class="row"><input id="find" placeholder="Search name, team or callsign"></div><div class="scroll"><table id="players"></table></div><h2>Vehicles</h2><div class="scroll"><table id="vehicles"></table></div></section>
-<section data-t="Map"><h2>Live map</h2><svg id="map" viewBox="-7000 -3300 8700 7400" role="img" aria-label="Player positions"></svg></section>
+<section data-t="Map"><h2>Live map</h2><div class="row"><select id="mteam"><option value="">All teams</option><option>Police</option><option>Ambulance</option><option>Fire</option><option>Highways</option><option>Dispatch</option><option>Civilian</option><option>Jailed</option></select><select id="follow"></select><button id="zin">Zoom in</button><button id="zout">Zoom out</button><button id="zreset">Reset</button></div>
+<svg id="map" role="img" aria-label="Live map of player positions"><image href="https://docs.oxfd.re/map-march.png" x="-6700" y="-2500" width="8150" height="6300"/><g id="dots"></g></svg><p id="picked">Scroll to zoom, drag to move, tap a dot for details.</p></section>
 <section data-t="Incidents"><h2>Open incidents</h2><div class="scroll"><table id="inc"></table></div><h2>Robberies</h2><div class="scroll"><table id="rob"></table></div></section>
 <section data-t="Bans"><h2>Bans</h2><div class="scroll"><table id="bans"></table></div></section>
 <section data-t="Logs"><h2>Mod calls</h2><div class="scroll"><table id="calls"></table></div><h2>Kills</h2><div class="scroll"><table id="kills"></table></div><h2>Joins and leaves</h2><div class="scroll"><table id="joins"></table></div></section>
 <section data-t="Commands"><h2>Quick actions</h2><div class="row"><button data-c="announce" data-a="Announcement">Announce</button><button data-c="alert" data-a="Alert message">Alert</button><button data-c="radio Police" data-a="Radio message to Police">Police radio</button><button data-c="weather" data-a="Clear, Rain, Snow or Thunderstorm">Weather</button><button data-c="speedlimit" data-a="Speed limit in mph">Speed limit</button><button data-c="setmessage" data-a="Pinned message">Pin message</button></div><h2>Run a command</h2><div class="row"><input id="cmd" size="36" placeholder="kick Username reason"><button class="go" id="run">Run command</button></div></section>
 <section data-t="Staff"><h2>Staff</h2><div class="scroll"><table id="team"></table></div><div id="manage"><h2>Add or remove staff</h2><div class="row"><input id="did" placeholder="Discord user ID"><select id="role"><option>mod</option><option>admin</option><option>remove</option></select><button class="go" id="save">Save staff</button></div></div></section>
+<section data-t="Settings"><h2>Appearance</h2><div class="set"><label>Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label><label>Accent colour <input type="color" id="accent"></label><label><input type="checkbox" id="compact"> Compact tables</label><label><input type="checkbox" id="motion"> Animations</label></div><h2>Live data</h2><div class="set"><label>Refresh every <select id="rate"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="30">30 seconds</option><option value="0">Paused</option></select></label><label>Clock <select id="hour12"><option value="">24 hour</option><option value="1">12 hour</option></select></label><label>Opening tab <select id="start"><option value="Tracker">Tracker</option><option value="Map">Map</option><option value="Incidents">Incidents</option><option value="Logs">Logs</option></select></label></div><h2>Map</h2><div class="set"><label><input type="checkbox" id="labels"> Name labels</label><label><input type="checkbox" id="cars"> Show vehicles</label><label>Dot size <select id="size"><option value="1">Normal</option><option value="0.7">Small</option><option value="1.6">Large</option></select></label></div><h2>Alerts</h2><div class="set"><label><input type="checkbox" id="alerts"> Mod call notices</label><label><input type="checkbox" id="sound"> Mod call sound</label></div><p><button id="defaults">Restore defaults</button></p></section>
 <section data-t="Setup"><h2>Register a server</h2><div class="row"><input id="ox" type="password" placeholder="Oxford server key"><button class="go" id="reg">Register server</button></div><h2>API key for the bot</h2><button id="rot">Make a new key</button></section>
 </main>
 <div id="msg" role="status"></div>
@@ -66,7 +100,7 @@ function acts(u){const d=document.createElement("div");d.append(
   btn("Ban",()=>ask("Reason and length for "+u+", e.g. RDM 7d",v=>"ban "+u+" "+v)),
   btn("PM",()=>ask("Message to "+u,v=>"pm "+u+" "+v)),
   btn("Wanted",()=>ask("Wanted level 1 to 3 for "+u,v=>"wanted "+u+" "+v)));return d}
-const time=s=>new Date(s*1000).toLocaleTimeString("en-GB");
+const time=s=>new Date(s*1000).toLocaleTimeString("en-GB",{hour12:!!S.hour12});
 function draw(){
   const P=data.Players||[],V=data.Vehicles||[],C=data.ModCalls||[],f=$("find").value.toLowerCase();
   $("stats").replaceChildren(...[["Server",data.Online?"Online":"Offline"],["Players",P.length],["Police",P.filter(p=>p.Team==="Police").length],["Vehicles",V.length],["Open mod calls",C.filter(c=>!c.ResolvedAt).length]].map(([k,v])=>{const d=document.createElement("div"),n=document.createElement("span");n.className="n";n.textContent=v;d.append(n,k);return d}));
@@ -79,19 +113,15 @@ function draw(){
   table("rob",["Location","State","Stage","Robbers"],(data.Robberies||[]).map(r=>[r.DisplayName,r.State,r.Stage,r.Robbers?.length]));
   table("bans",["Player","Reason","Banned by","Until",""],(data.Bans?.List||[]).map(b=>[b.Username,b.Reason,b.BannedBy,b.ExpiresAt?new Date(b.ExpiresAt*1000).toLocaleDateString("en-GB"):"Permanent",btn("Unban",()=>confirm("Unban "+b.Username+"?")&&send("unban "+b.Username))]));
   const open=C.filter(c=>!c.ResolvedAt).length;document.title=(open?"("+open+") ":"")+"OxCore";
-  if(open>lastOpen)say("New mod call");lastOpen=open;
-  const el=(n,a,t)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;return e};
-  const g=[];for(let x=-7000;x<=1700;x+=500)g.push(el("path",{d:`M${x} -3300V4100`,stroke:"#272c36","stroke-width":8}));
-  for(let z=-3300;z<=4100;z+=500)g.push(el("path",{d:`M-7000 ${z}H1700`,stroke:"#272c36","stroke-width":8}));
-  P.filter(p=>p.Position).forEach(p=>{const [x,,z]=p.Position,c=el("circle",{cx:x,cy:z,r:60,fill:COL[p.Team]||"#fff"});c.append(el("title",{},p.Username+", "+p.Team));g.push(c,el("text",{x:x+80,y:z+40,fill:"#e7e9ee","font-size":120},p.Callsign||p.Username))});
-  $("map").replaceChildren(...g);
+  if(open>lastOpen){if(S.alerts)say("New mod call");if(S.sound)beep()}lastOpen=open;
+  drawMap();
 }
 async function live(){if(!sid())return;const id=sid(),d=await call("live?server="+id);if(id===sid()){data=d;draw()}}
 async function staff(){const list=await call("live?staff=1&server="+sid());table("team",["Discord ID","Rank"],list.map(s=>[s.discord_id,s.role]))}
 function show(t){tab=t;document.querySelectorAll("[data-t]").forEach(s=>s.hidden=s.dataset.t!==t);[...$("nav").children].forEach(b=>b.classList.toggle("on",b.textContent===t));if(t==="Staff"&&sid())staff()}
-["Tracker","Map","Incidents","Bans","Logs","Commands","Staff","Setup"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(t);$("nav").append(b)});
+["Tracker","Map","Incidents","Bans","Logs","Commands","Staff","Settings","Setup"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(t);$("nav").append(b)});
 function pick(){data={};draw();$("manage").hidden=$("rot").hidden=me()?.role!=="owner";live();if(tab==="Staff")staff()}
-async function refresh(){servers=await call("api/servers");$("srv").replaceChildren(...servers.map(s=>new Option(s.name+" ("+s.role+")",s.id)));$("srv").hidden=!servers.length;show(servers.length?"Tracker":"Setup");pick()}
+async function refresh(){servers=await call("api/servers");$("srv").replaceChildren(...servers.map(s=>new Option(s.name+" ("+s.role+")",s.id)));$("srv").hidden=!servers.length;show(servers.length?S.start:"Setup");pick()}
 const key=d=>say("API key, shown once. Copy it, then tap here to close.\n"+d.apiKey);
 const q=p=>"api/"+p+"?server="+sid();
 document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>ask(b.dataset.a,v=>b.dataset.c+" "+v));
@@ -103,5 +133,45 @@ $("save").onclick=async()=>{await call(q("staff"),{discordId:$("did").value.trim
 $("reg").onclick=async()=>{const d=await call("api/servers",{oxfdKey:$("ox").value.trim()});$("ox").value="";await refresh();key(d)};
 let armed=0;$("rot").onclick=async()=>{if(Date.now()-armed>5000){armed=Date.now();return say("Press again to replace the old key")}armed=0;key(await call(q("key"),{}))};
 sb.auth.onAuthStateChange((_e,s)=>{const first=!token;token=s?.access_token;if(first&&token){$("hero").hidden=true;$("app").hidden=$("logout").hidden=false;setTimeout(refresh)}});
-setInterval(()=>{if(token&&!document.hidden&&["Tracker","Map","Incidents","Bans","Logs"].includes(tab))live()},5000);
+
+document.querySelector("h1").onclick=()=>{if(token){$("hero").hidden=!$("hero").hidden;$("app").hidden=!$("hero").hidden;$("login").hidden=true}};
+const DEF={theme:"dark",accent:"#4f7cff",compact:false,motion:true,rate:5,hour12:"",start:"Tracker",labels:true,cars:false,size:1,alerts:true,sound:false};
+let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.oxset||"{}")}}catch{}
+let timerLive;
+function apply(){
+  document.documentElement.dataset.theme=S.theme;document.documentElement.style.setProperty("--hi",S.accent);
+  document.body.classList.toggle("compact",S.compact);document.body.classList.toggle("still",!S.motion);
+  clearInterval(timerLive);if(+S.rate)timerLive=setInterval(()=>{if(token&&!document.hidden&&["Tracker","Map","Incidents","Bans","Logs"].includes(tab))live()},S.rate*1000);
+}
+for(const k in DEF){const e=$(k),c=e.type==="checkbox";e[c?"checked":"value"]=S[k];e.onchange=()=>{S[k]=c?e.checked:e.value;localStorage.oxset=JSON.stringify(S);apply();draw()}}
+$("defaults").onclick=()=>{localStorage.removeItem("oxset");location.reload()};
+function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.25)}catch{}}
+const FULL={x:-6700,y:-2500,w:8150,h:6300};let V={...FULL};
+const svg=$("map"),view=()=>svg.setAttribute("viewBox",`${V.x} ${V.y} ${V.w} ${V.h}`);
+function zoom(f,cx=V.x+V.w/2,cy=V.y+V.h/2){const w=Math.min(FULL.w,Math.max(600,V.w*f)),r=w/V.w;V={x:cx-(cx-V.x)*r,y:cy-(cy-V.y)*r,w,h:V.h*r};view();drawMap()}
+function point(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y]}
+svg.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?1.2:.83,...point(e))},{passive:false});
+let drag;svg.onpointerdown=e=>drag=point(e);
+svg.onpointermove=e=>{if(!drag||!e.buttons)return;const [x,y]=point(e);V.x+=drag[0]-x;V.y+=drag[1]-y;$("follow").value="";view()};
+$("zin").onclick=()=>zoom(.7);$("zout").onclick=()=>zoom(1.4);$("zreset").onclick=()=>{V={...FULL};$("follow").value="";view();drawMap()};
+$("mteam").onchange=$("follow").onchange=()=>drawMap();
+function drawMap(){
+  const all=(data.Players||[]).filter(p=>p.Position),f=$("follow"),who=f.value;
+  f.replaceChildren(new Option("Follow nobody",""),...all.map(p=>new Option("Follow "+p.Username,p.Username)));f.value=who;
+  const t=all.find(p=>p.Username===who);if(t){V.x=t.Position[0]-V.w/2;V.y=t.Position[2]-V.h/2}
+  const k=V.w/8150*S.size,g=[],team=$("mteam").value;
+  const el=(n,a,x)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",n);for(const i in a)e.setAttribute(i,a[i]);if(x)e.textContent=x;return e};
+  const add=(pos,shape,colour,label,info)=>{const [x,,z]=pos,r=55*k;
+    const m=shape==="car"?el("rect",{x:x-r*.7,y:z-r*.7,width:r*1.4,height:r*1.4}):el("circle",{cx:x,cy:z,r});
+    m.setAttribute("fill",colour);m.setAttribute("stroke","#000");m.setAttribute("stroke-width",14*k);m.style.cursor="pointer";
+    m.onclick=()=>$("picked").textContent=info;g.push(m);
+    if(S.labels&&label)g.push(el("text",{x:x+r*1.3,y:z+r*.6,fill:"#fff",stroke:"#000","stroke-width":28*k,"paint-order":"stroke","font-size":105*k},label))};
+  all.filter(p=>!team||p.Team===team).forEach(p=>add(p.Position,"",COL[p.Team]||"#fff",p.Callsign||p.Username,`${p.Username}, ${p.Team}, ${p.Location?.Road||"off road"}, health ${p.Health??"-"}`));
+  if(S.cars)(data.Vehicles||[]).filter(v=>v.Position&&(!team||v.Team===team)).forEach(v=>add(v.Position,"car",COL[v.Team]||"#999","",`${v.Plate}, ${v.Model}, ${v.SpeedMph} mph`));
+  $("dots").replaceChildren(...g);
+}
+view();apply();
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("in")),{threshold:.15});
+document.querySelectorAll("article,.mock,#hero>h2,details,.top>div:first-child").forEach((e,i)=>{e.classList.add("reveal");e.style.transitionDelay=(i%3)*90+"ms";io.observe(e)});
+addEventListener("scroll",()=>$("bar").style.width=scrollY/Math.max(1,document.body.scrollHeight-innerHeight)*100+"%");
 </script></body></html>
