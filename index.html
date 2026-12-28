@@ -49,6 +49,7 @@ section[data-t]{animation:fade .35s}@keyframes fade{from{opacity:0;transform:tra
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}#spark{height:120px}#hist li{cursor:pointer}
 #pick{max-width:1080px;margin:auto;padding:24px}#mods input:not([type=checkbox]){width:100%;margin-top:10px}.roles{max-height:130px;overflow:auto;margin-top:10px}.roles label{display:block}#mods article:hover{transform:none}
 .ticks{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}#team article{margin-bottom:12px}#team button{margin-right:8px}
+#mods details label{display:block;margin:8px 0;color:var(--dim)}#mods textarea,#mods select{width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}.embed{border-left:4px solid;background:var(--bg);border-radius:6px;padding:10px 14px;margin:10px 0;white-space:pre-wrap}.embed p{margin:6px 0}
 </style></head><body><div id="bar"></div>
 <header><h1>OxCore</h1><select id="srv" hidden aria-label="Server"></select><button id="switch" hidden>Switch server</button><button id="logout" hidden>Log out</button></header>
 <section id="hero">
@@ -56,7 +57,7 @@ section[data-t]{animation:fade .35s}@keyframes fade{from{opacity:0;transform:tra
 <div class="mock"><h4>Dashboard preview (example)</h4><p><b style="background:#3aa0ff"></b>PC Example<span>Police</span></p><p><b style="background:#4ade80"></b>Medic Example<span>Ambulance</span></p><p><b style="background:#e7e9ee"></b>Driver Example<span>Civilian</span></p><div><button>Kick</button> <button>PM</button> <button>Wanted</button></div></div></div>
 <h2 id="features">Everything your staff team needs</h2><div class="grid"><article><i>📡</i><h3>Live tracker</h3><p>See who is on, their team, callsign, road and vehicle, refreshed every few seconds.</p></article><article><i>🗺️</i><h3>Live map</h3><p>Follow player positions across the server, coloured by team.</p></article><article><i>🛡️</i><h3>Moderation</h3><p>Kick, ban, message and set wanted levels straight from the player list.</p></article><article><i>🚨</i><h3>Incidents and logs</h3><p>Open calls, robberies, mod calls, kills and joins in one place.</p></article><article><i>👥</i><h3>Staff ranks</h3><p>Give admins and mods their own access. Each rank only runs what it should.</p></article><article><i>🤖</i><h3>Discord bot</h3><p>Slash commands that know who you are from your Discord account.</p></article></div>
 <h2>Set up in three steps</h2><div class="grid"><article><i>1</i><h3>Log in</h3><p>Use your Discord account. No new password.</p></article><article><i>2</i><h3>Add your server</h3><p>Paste your Oxford server key once.</p></article><article><i>3</i><h3>Run it</h3><p>Add your staff and manage from the web or Discord.</p></article></div>
-<h2>Questions</h2><details><summary>Is my server key safe?</summary><p>It is stored on the server side and never sent back to the browser. API keys are stored hashed.</p></details><details><summary>Can my staff use it?</summary><p>Yes. Add their Discord user ID and pick admin or mod.</p></details><details><summary>What do I need?</summary><p>An Oxford server with API access, and a Discord account.</p></details>
+<h2>Questions</h2><details><summary>Is my server key safe?</summary><p>It is stored on the server side and never sent back to the browser.</p></details><details><summary>Can my staff use it?</summary><p>Yes. Add their Discord user ID and pick admin or mod.</p></details><details><summary>What do I need?</summary><p>An Oxford server with API access, and a Discord account.</p></details>
 <footer>OxCore is a community project and is not affiliated with Oxford Roleplay.</footer>
 </section>
 <main id="pick" hidden><h2>Choose a server</h2><div class="grid" id="cards"></div></main>
@@ -86,7 +87,7 @@ const BASE="https://efxhtxgsacwfocbsedcu.supabase.co",KEY="sb_publishable_Fjk7jF
 const sb=supabase.createClient(BASE,KEY),$=id=>document.getElementById(id);
 const COL={Police:"#3aa0ff",Ambulance:"#4ade80",Fire:"#ff5d52",Highways:"#ffa52b",Dispatch:"#c58cff",Civilian:"#e7e9ee",Jailed:"#8b95a8"};
 let token,servers=[],data={},tab="Tracker",timer;
-const say=m=>{$("msg").textContent=m;clearTimeout(timer);if(!m.startsWith("API key"))timer=setTimeout(()=>$("msg").textContent="",6000)};
+const say=m=>{$("msg").textContent=m;clearTimeout(timer);timer=setTimeout(()=>$("msg").textContent="",6000)};
 $("msg").onclick=()=>say("");
 async function call(path,body){
   const r=await fetch(BASE+"/functions/v1/"+path,{method:body?"POST":"GET",headers:{authorization:"Bearer "+token,apikey:KEY,"content-type":"application/json"},body:body&&JSON.stringify(body)});
@@ -229,7 +230,7 @@ async function modules(){
     const set=mk("input",{placeholder:hint||"",value:m.setting||"",disabled:!owner,hidden:!hint,type:["log","sessions","events"].includes(k)?"password":"text"});a.append(set);
     const box=mk("div",{className:"roles"}),ids=new Set(m.roles||[]);
     if(k!=="log")d.roles.forEach(r=>{const c=mk("input",{type:"checkbox",checked:ids.has(r.id),disabled:!owner}),l=mk("label",{});c.onchange=()=>{c.checked?ids.add(r.id):ids.delete(r.id);save()};l.append(c," "+r.name);box.append(l)});
-    a.append(box);
+    a.append(box);if(k==="sessions"||k==="events")a.append(styler(k,d,owner));
     const save=async()=>say((await call("hub",{action:"save",server:sid(),module:k,enabled:on.checked,roles:[...ids],setting:set.value.trim()})).text);
     on.onchange=set.onchange=save;return a}))}
 const hub=(action,extra)=>call("hub",{action,server:sid(),...extra});
@@ -254,4 +255,16 @@ const code=new URLSearchParams(location.search).get("join");
 if(code){sessionStorage.oxjoin=code;history.replaceState(null,"",location.pathname+location.hash)}
 async function join(){const c=sessionStorage.oxjoin;if(!c)return;sessionStorage.removeItem("oxjoin");say((await call("hub",{action:"join",code:c})).text);refresh()}
 sb.auth.onAuthStateChange((_e,s)=>{if(s)setTimeout(()=>{token=s.access_token;join()})});
+const STYLE={title:"",text:"",colour:"#4f7cff",image:"",footer:"",ping:"",channel:""};
+function styler(kind,d,owner){
+  const v={...STYLE,title:kind==="sessions"?"Server {state}":"{name}",text:kind==="sessions"?"{message}":"{message}\nWhen: {time}",...d.modules["style_"+kind]};
+  const box=document.createElement("details"),sum=document.createElement("summary"),view=document.createElement("div"),f={};sum.textContent="Embed design";box.append(sum);view.className="embed";
+  const draw=()=>{view.style.borderColor=f.colour.value;view.replaceChildren(...[["b",f.title.value],["p",f.text.value],["small",f.footer.value]].map(([t,x])=>Object.assign(document.createElement(t),{textContent:x})))};
+  [["title","Title"],["text","Message"],["colour","Colour"],["image","Image link (https)"],["footer","Footer"],["ping","Role to ping"],["channel","Channel ID (empty = where the command is used)"]].forEach(([k,label])=>{
+    const l=document.createElement("label"),e=document.createElement(k==="text"?"textarea":k==="ping"?"select":"input");
+    if(k==="ping")e.append(new Option("No ping",""),...d.roles.map(r=>new Option(r.name,r.id)));
+    if(k==="colour")e.type="color";
+    e.value=v[k];e.disabled=!owner;e.oninput=()=>draw();f[k]=e;l.append(label,e);box.append(l)});
+  const b=btn("Save design",async()=>say((await call("style",{server:sid(),kind,style:Object.fromEntries(Object.entries(f).map(([k,e])=>[k,e.value]))})).text));b.hidden=!owner;
+  box.append(view,b);draw();return box}
 </script></body></html>
