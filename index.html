@@ -48,6 +48,7 @@ section[data-t]{animation:fade .35s}@keyframes fade{from{opacity:0;transform:tra
 [data-theme=light] body{background:var(--bg)}[data-theme=light] header{background:#fffd}[data-theme=light] :is(article,.mock,details,.stats div){background:#fff}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}#spark{height:120px}#hist li{cursor:pointer}
 #pick{max-width:1080px;margin:auto;padding:24px}#mods input:not([type=checkbox]){width:100%;margin-top:10px}.roles{max-height:130px;overflow:auto;margin-top:10px}.roles label{display:block}#mods article:hover{transform:none}
+.ticks{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}#team article{margin-bottom:12px}#team button{margin-right:8px}
 </style></head><body><div id="bar"></div>
 <header><h1>OxCore</h1><select id="srv" hidden aria-label="Server"></select><button id="switch" hidden>Switch server</button><button id="logout" hidden>Log out</button></header>
 <section id="hero">
@@ -68,7 +69,12 @@ section[data-t]{animation:fade .35s}@keyframes fade{from{opacity:0;transform:tra
 <section data-t="Bans"><h2>Bans</h2><div class="scroll"><table id="bans"></table></div></section>
 <section data-t="Logs"><div class="row"><input id="lf" placeholder="Search all logs"></div><h2>Mod calls</h2><div class="scroll"><table id="calls"></table></div><h2>Kills</h2><div class="scroll"><table id="kills"></table></div><h2>Joins and leaves</h2><div class="scroll"><table id="joins"></table></div></section>
 <section data-t="Commands"><h2>Quick actions</h2><div class="row"><button data-c="announce" data-a="Announcement">Announce</button><button data-c="alert" data-a="Alert message">Alert</button><button data-c="radio Police" data-a="Radio message to Police">Police radio</button><button data-c="weather" data-a="Clear, Rain, Snow or Thunderstorm">Weather</button><button data-c="speedlimit" data-a="Speed limit in mph">Speed limit</button><button data-c="setmessage" data-a="Pinned message">Pin message</button></div><h2>Saved commands</h2><div class="row" id="favs"></div><h2>Recent commands</h2><ul id="hist"></ul><h2>Run a command</h2><div class="row"><input id="cmd" size="36" placeholder="kick Username reason"><button class="go" id="run">Run command</button><button id="fav">Save</button></div></section>
-<section data-t="Staff"><h2>In-game staff</h2><div class="scroll"><table id="gstaff"></table></div><div class="row" id="addg"><select id="gp"></select><select id="gr"></select><button class="go" id="gadd">Give rank</button></div><h2>Website access</h2><div class="scroll"><table id="team"></table></div><div id="manage"><h2>Add or remove staff</h2><div class="row"><input id="did" placeholder="Discord user ID"><select id="role"><option>mod</option><option>admin</option><option>remove</option></select><button class="go" id="save">Save staff</button></div></div></section>
+<section data-t="Staff"><h2>In-game staff</h2><div class="scroll"><table id="gstaff"></table></div><div class="row" id="addg"><select id="gp"></select><select id="gr"></select><button class="go" id="gadd">Give rank</button></div><div id="manage"><h2>Dashboard staff</h2><div id="team"></div><h2>Add staff</h2><p>Tick what they can do, then make a one-use invite link and send it to them.</p><div class="ticks" id="newperms"></div><div class="row"><button class="go" id="invite">Make invite link</button></div></div></section>
+<section data-t="Sessions"><h2>Server session (SSU)</h2><div class="row"><input id="ssu" size="40" placeholder="Message, e.g. Server start up, join now!"><button class="go" data-ssu="Start">Start</button><button data-ssu="Vote">Vote</button><button data-ssu="Shutdown">Shut down</button></div>
+<h2>Schedule an event</h2><div class="row"><input id="etitle" placeholder="Event name"><input id="etime" type="datetime-local"><input id="einfo" size="30" placeholder="Details"><button class="go" id="eadd">Post event</button></div>
+<h2>My shift</h2><div class="row"><button class="go" data-shift="Started shift">Start shift</button><button data-shift="Ended shift">End shift</button></div>
+<h2>Warn a player</h2><div class="row"><input id="wname" placeholder="Player"><input id="wwhy" size="30" placeholder="Reason"><button class="go" id="wadd">Log warning</button></div>
+<h2>History</h2><div class="scroll"><table id="recs"></table></div></section>
 <section data-t="Modules"><h2>Modules</h2><p>Turn features on or off and choose which Discord roles can use them in the bot. To load your role names, run /sync in your Discord server.</p><div class="grid" id="mods"></div></section>
 <section data-t="Settings"><h2>Appearance</h2><div class="set"><label>Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label><label>Accent colour <input type="color" id="accent"></label><label><input type="checkbox" id="compact"> Compact tables</label><label><input type="checkbox" id="motion"> Animations</label></div><h2>Live data</h2><div class="set"><label>Refresh every <select id="rate"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="30">30 seconds</option><option value="0">Paused</option></select></label><label>Clock <select id="hour12"><option value="">24 hour</option><option value="1">12 hour</option></select></label><label>Opening tab <select id="start"><option value="Tracker">Tracker</option><option value="Map">Map</option><option value="Incidents">Incidents</option><option value="Logs">Logs</option></select></label></div><h2>Map</h2><div class="set"><label><input type="checkbox" id="labels"> Name labels</label><label><input type="checkbox" id="cars"> Show vehicles</label><label>Dot size <select id="size"><option value="1">Normal</option><option value="0.7">Small</option><option value="1.6">Large</option></select></label></div><h2>Alerts</h2><div class="set"><label><input type="checkbox" id="alerts"> Mod call notices</label><label><input type="checkbox" id="sound"> Mod call sound</label></div><h2>Map picture address</h2><div class="row"><input id="mapurl" size="44" placeholder="Leave empty for Oxford’s official map"></div><p><button id="defaults">Restore defaults</button></p></section>
 <section data-t="Setup"><h2>Register a server</h2><div class="row"><input id="ox" type="password" placeholder="Oxford server key"><button class="go" id="reg">Register server</button></div></section>
@@ -122,9 +128,8 @@ function draw(){
   drawMap();extras(P);
 }
 async function live(){if(!sid())return;const id=sid(),d=await call("live?server="+id);if(id===sid()){data=d;draw()}}
-async function staff(){const list=await call("live?staff=1&server="+sid());table("team",["Discord ID","Rank"],list.map(s=>[s.discord_id,s.role]))}
-function show(t){tab=t;document.querySelectorAll("[data-t]").forEach(s=>s.hidden=s.dataset.t!==t);[...$("nav").children].forEach(b=>b.classList.toggle("on",b.textContent===t));if(t==="Staff"&&sid())staff();if(t==="Modules"&&sid())modules()}
-["Tracker","Map","Incidents","Bans","Logs","Commands","Staff","Modules","Settings","Setup"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(t);$("nav").append(b)});
+function show(t){tab=t;document.querySelectorAll("[data-t]").forEach(s=>s.hidden=s.dataset.t!==t);[...$("nav").children].forEach(b=>b.classList.toggle("on",b.textContent===t));if(t==="Staff"&&sid())staff();if(t==="Modules"&&sid())modules();if(t==="Sessions"&&sid())records()}
+["Tracker","Map","Incidents","Bans","Logs","Commands","Staff","Sessions","Modules","Settings","Setup"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(t);$("nav").append(b)});
 function pick(){data={};draw();$("manage").hidden=me()?.role!=="owner";live();if(tab==="Staff")staff()}
 async function refresh(){servers=await call("api/servers");$("srv").replaceChildren(...servers.map(s=>new Option(s.name+" ("+s.role+")",s.id)));$("srv").hidden=!servers.length;picker()}
 const q=p=>"api/"+p+"?server="+sid();
@@ -133,7 +138,6 @@ $("srv").onchange=pick;$("find").oninput=draw;
 $("login").onclick=()=>sb.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+location.pathname}});
 $("logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
 $("run").onclick=()=>$("cmd").value.trim()&&send($("cmd").value.trim());
-$("save").onclick=async()=>{await call(q("staff"),{discordId:$("did").value.trim(),role:$("role").value});say("Staff saved");staff()};
 $("reg").onclick=async()=>{const d=await call("api/servers",{oxfdKey:$("ox").value.trim()});$("ox").value="";await refresh();say("Server registered")};
 
 sb.auth.onAuthStateChange((_e,s)=>{const first=!token;token=s?.access_token;if(first&&token){$("hero").hidden=true;$("logout").hidden=false;setTimeout(refresh)}});
@@ -216,16 +220,38 @@ function picker(){$("app").hidden=$("switch").hidden=$("srv").hidden=true;$("pic
   $("cards").replaceChildren(...servers.map(s=>card(s.name,"Your rank: "+s.role,()=>{$("srv").value=s.id;enter(S.start);pick()})),card("+ New server","",()=>enter("Setup")))}
 function enter(t){$("pick").hidden=true;$("app").hidden=$("switch").hidden=false;show(t)}
 $("switch").onclick=picker;
-const MODS={players:["Player list"],kick:["Kick"],ban:["Ban","Default length, e.g. 7d"],unban:["Unban"],pm:["Private messages","Text added before each message"],announce:["Announcements","Text added before each one"],teamannounce:["Team announcements"],alert:["Alerts"],wanted:["Wanted levels","Highest level allowed, 1 to 3"],radio:["Radio"],weather:["Weather"],speedlimit:["Speed limit"],setmessage:["Pinned message"],countdown:["Countdown"],ranks:["Staff ranks"],custom:["Other commands"],log:["Action log","Discord webhook address"]};
+const MODS={players:["Player list"],kick:["Kick"],ban:["Ban","Default length, e.g. 7d"],unban:["Unban"],pm:["Private messages","Text added before each message"],announce:["Announcements","Text added before each one"],teamannounce:["Team announcements"],alert:["Alerts"],wanted:["Wanted levels","Highest level allowed, 1 to 3"],radio:["Radio"],weather:["Weather"],speedlimit:["Speed limit"],setmessage:["Pinned message"],countdown:["Countdown"],ranks:["Staff ranks"],custom:["Other commands"],log:["Action log","Discord webhook address"],sessions:["Sessions / SSU","Discord webhook address"],events:["Events","Discord webhook address"],shifts:["Shifts"],warnings:["Warnings"]};
 async function modules(){
   const d=await call("hub",{action:"modules",server:sid()}),owner=me()?.role==="owner";
   $("mods").replaceChildren(...Object.entries(MODS).map(([k,[name,hint]])=>{
     const m=d.modules[k]||{},a=document.createElement("article"),mk=(tag,props)=>Object.assign(document.createElement(tag),props);
     const on=mk("input",{type:"checkbox",checked:m.enabled!==false,disabled:!owner}),head=mk("label",{});head.append(on," ",mk("b",{textContent:name}));a.append(head);
-    const set=mk("input",{placeholder:hint||"",value:m.setting||"",disabled:!owner,hidden:!hint,type:k==="log"?"password":"text"});a.append(set);
+    const set=mk("input",{placeholder:hint||"",value:m.setting||"",disabled:!owner,hidden:!hint,type:["log","sessions","events"].includes(k)?"password":"text"});a.append(set);
     const box=mk("div",{className:"roles"}),ids=new Set(m.roles||[]);
     if(k!=="log")d.roles.forEach(r=>{const c=mk("input",{type:"checkbox",checked:ids.has(r.id),disabled:!owner}),l=mk("label",{});c.onchange=()=>{c.checked?ids.add(r.id):ids.delete(r.id);save()};l.append(c," "+r.name);box.append(l)});
     a.append(box);
     const save=async()=>say((await call("hub",{action:"save",server:sid(),module:k,enabled:on.checked,roles:[...ids],setting:set.value.trim()})).text);
     on.onchange=set.onchange=save;return a}))}
+const hub=(action,extra)=>call("hub",{action,server:sid(),...extra});
+function ticks(on){const d=document.createElement("div");d.className="ticks";Object.entries(MODS).filter(([k])=>k!=="log").forEach(([k,[n]])=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=k;c.checked=on.includes(k);l.append(c," "+n);d.append(l)});return d}
+const picked=d=>[...d.querySelectorAll("input:checked")].map(c=>c.value);
+async function staff(){
+  if(me()?.role!=="owner")return;
+  if(!$("newperms").children.length)$("newperms").append(...ticks(["players","kick","pm","shifts"]).children);
+  const d=await hub("staff");
+  $("team").replaceChildren(...d.staff.map(s=>{const a=document.createElement("article"),h=document.createElement("b"),t=ticks(s.perms||(s.role==="admin"?["players","kick","pm","ban","unban","announce","wanted","shifts","warnings","sessions","events"]:["players","kick","pm","shifts","warnings"]));h.textContent="Discord ID "+s.discord_id;
+    a.append(h,t,btn("Save permissions",async()=>say((await hub("setstaff",{discordId:s.discord_id,perms:picked(t)})).text)),btn("Remove",async()=>{if(confirm("Remove this person?")){await hub("setstaff",{discordId:s.discord_id,remove:true});staff()}}));return a}));
+  if(!d.staff.length)$("team").textContent="No dashboard staff yet";
+}
+$("invite").onclick=async()=>{const d=await hub("invite",{perms:picked($("newperms"))});prompt("Copy this link and send it to one person",location.origin+location.pathname+"?join="+d.code)};
+async function records(){const d=await hub("records");table("recs",["When","Type","By","Details"],d.records.map(r=>[new Date(r.created_at).toLocaleString("en-GB"),r.kind,r.by_name,r.data]))}
+async function add(kind,data){say((await hub("add",{kind,data})).text);records()}
+document.querySelectorAll("[data-ssu]").forEach(b=>b.onclick=()=>add("sessions",b.dataset.ssu+": "+($("ssu").value.trim()||"Server "+b.dataset.ssu.toLowerCase())));
+document.querySelectorAll("[data-shift]").forEach(b=>b.onclick=()=>add("shifts",b.dataset.shift));
+$("eadd").onclick=()=>{const t=$("etitle").value.trim(),w=Date.parse($("etime").value);if(!t||!w)return say("Add an event name and time");add("events",`${t} at <t:${w/1000}:F> ${$("einfo").value.trim()}`)};
+$("wadd").onclick=()=>$("wname").value.trim()&&$("wwhy").value.trim()?add("warnings",$("wname").value.trim()+": "+$("wwhy").value.trim()):say("Add a player and a reason");
+const code=new URLSearchParams(location.search).get("join");
+if(code){sessionStorage.oxjoin=code;history.replaceState(null,"",location.pathname+location.hash)}
+async function join(){const c=sessionStorage.oxjoin;if(!c)return;sessionStorage.removeItem("oxjoin");say((await call("hub",{action:"join",code:c})).text);refresh()}
+sb.auth.onAuthStateChange((_e,s)=>{if(s)setTimeout(()=>{token=s.access_token;join()})});
 </script></body></html>
