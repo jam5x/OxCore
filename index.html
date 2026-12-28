@@ -50,6 +50,7 @@ section[data-t]{animation:fade .35s}@keyframes fade{from{opacity:0;transform:tra
 #pick{max-width:1080px;margin:auto;padding:24px}#mods input:not([type=checkbox]){width:100%;margin-top:10px}.roles{max-height:130px;overflow:auto;margin-top:10px}.roles label{display:block}#mods article:hover{transform:none}
 .ticks{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}#team article{margin-bottom:12px}#team button{margin-right:8px}
 #mods details label{display:block;margin:8px 0;color:var(--dim)}#mods textarea,#mods select{width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}.embed{border-left:4px solid;background:var(--bg);border-radius:6px;padding:10px 14px;margin:10px 0;white-space:pre-wrap}.embed p{margin:6px 0}
+#mods .wide{grid-column:1/-1}.wide input:not([type=checkbox]):not([type=color]){width:100%}
 </style></head><body><div id="bar"></div>
 <header><h1>OxCore</h1><select id="srv" hidden aria-label="Server"></select><button id="switch" hidden>Switch server</button><button id="logout" hidden>Log out</button></header>
 <section id="hero">
@@ -71,7 +72,7 @@ section[data-t]{animation:fade .35s}@keyframes fade{from{opacity:0;transform:tra
 <section data-t="Logs"><div class="row"><input id="lf" placeholder="Search all logs"></div><h2>Mod calls</h2><div class="scroll"><table id="calls"></table></div><h2>Kills</h2><div class="scroll"><table id="kills"></table></div><h2>Joins and leaves</h2><div class="scroll"><table id="joins"></table></div></section>
 <section data-t="Commands"><h2>Quick actions</h2><div class="row"><button data-c="announce" data-a="Announcement">Announce</button><button data-c="alert" data-a="Alert message">Alert</button><button data-c="radio Police" data-a="Radio message to Police">Police radio</button><button data-c="weather" data-a="Clear, Rain, Snow or Thunderstorm">Weather</button><button data-c="speedlimit" data-a="Speed limit in mph">Speed limit</button><button data-c="setmessage" data-a="Pinned message">Pin message</button></div><h2>Saved commands</h2><div class="row" id="favs"></div><h2>Recent commands</h2><ul id="hist"></ul><h2>Run a command</h2><div class="row"><input id="cmd" size="36" placeholder="kick Username reason"><button class="go" id="run">Run command</button><button id="fav">Save</button></div></section>
 <section data-t="Staff"><h2>In-game staff</h2><div class="scroll"><table id="gstaff"></table></div><div class="row" id="addg"><select id="gp"></select><select id="gr"></select><button class="go" id="gadd">Give rank</button></div><div id="manage"><h2>Dashboard staff</h2><div id="team"></div><h2>Add staff</h2><p>Tick what they can do, then make a one-use invite link and send it to them.</p><div class="ticks" id="newperms"></div><div class="row"><button class="go" id="invite">Make invite link</button></div></div></section>
-<section data-t="Sessions"><h2>Server session (SSU)</h2><div class="row"><input id="ssu" size="40" placeholder="Message, e.g. Server start up, join now!"><button class="go" data-ssu="Start">Start</button><button data-ssu="Vote">Vote</button><button data-ssu="Shutdown">Shut down</button></div>
+<section data-t="SSU & Events"><h2>Server session (SSU)</h2><div class="row"><input id="ssu" size="40" placeholder="Message, e.g. Server start up, join now!"><button class="go" data-ssu="Start">Start</button><button data-ssu="Vote">Vote</button><button data-ssu="Shutdown">Shut down</button></div>
 <h2>Schedule an event</h2><div class="row"><input id="etitle" placeholder="Event name"><input id="etime" type="datetime-local"><input id="einfo" size="30" placeholder="Details"><button class="go" id="eadd">Post event</button></div>
 <h2>My shift</h2><div class="row"><button class="go" data-shift="Started shift">Start shift</button><button data-shift="Ended shift">End shift</button></div>
 <h2>Warn a player</h2><div class="row"><input id="wname" placeholder="Player"><input id="wwhy" size="30" placeholder="Reason"><button class="go" id="wadd">Log warning</button></div>
@@ -129,8 +130,8 @@ function draw(){
   drawMap();extras(P);
 }
 async function live(){if(!sid())return;const id=sid(),d=await call("live?server="+id);if(id===sid()){data=d;draw()}}
-function show(t){tab=t;document.querySelectorAll("[data-t]").forEach(s=>s.hidden=s.dataset.t!==t);[...$("nav").children].forEach(b=>b.classList.toggle("on",b.textContent===t));if(t==="Staff"&&sid())staff();if(t==="Modules"&&sid())modules();if(t==="Sessions"&&sid())records()}
-["Tracker","Map","Incidents","Bans","Logs","Commands","Staff","Sessions","Modules","Settings","Setup"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(t);$("nav").append(b)});
+function show(t){tab=t;document.querySelectorAll("[data-t]").forEach(s=>s.hidden=s.dataset.t!==t);[...$("nav").children].forEach(b=>b.classList.toggle("on",b.textContent===t));if(t==="Staff"&&sid())staff();if(t==="Modules"&&sid())modules();if(t==="SSU & Events"&&sid())records()}
+["Tracker","Map","Incidents","Bans","Logs","Commands","Staff","SSU & Events","Modules","Settings","Setup"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(t);$("nav").append(b)});
 function pick(){data={};draw();$("manage").hidden=me()?.role!=="owner";live();if(tab==="Staff")staff()}
 async function refresh(){servers=await call("api/servers");$("srv").replaceChildren(...servers.map(s=>new Option(s.name+" ("+s.role+")",s.id)));$("srv").hidden=!servers.length;picker()}
 const q=p=>"api/"+p+"?server="+sid();
@@ -221,7 +222,7 @@ function picker(){$("app").hidden=$("switch").hidden=$("srv").hidden=true;$("pic
   $("cards").replaceChildren(...servers.map(s=>card(s.name,"Your rank: "+s.role,()=>{$("srv").value=s.id;enter(S.start);pick()})),card("+ New server","",()=>enter("Setup")))}
 function enter(t){$("pick").hidden=true;$("app").hidden=$("switch").hidden=false;show(t)}
 $("switch").onclick=picker;
-const MODS={players:["Player list"],kick:["Kick"],ban:["Ban","Default length, e.g. 7d"],unban:["Unban"],pm:["Private messages","Text added before each message"],announce:["Announcements","Text added before each one"],teamannounce:["Team announcements"],alert:["Alerts"],wanted:["Wanted levels","Highest level allowed, 1 to 3"],radio:["Radio"],weather:["Weather"],speedlimit:["Speed limit"],setmessage:["Pinned message"],countdown:["Countdown"],ranks:["Staff ranks"],custom:["Other commands"],log:["Action log","Discord webhook address"],sessions:["Sessions / SSU","Discord webhook address"],events:["Events","Discord webhook address"],shifts:["Shifts"],warnings:["Warnings"]};
+const MODS={players:["Player list"],kick:["Kick"],ban:["Ban","Default length, e.g. 7d"],unban:["Unban"],pm:["Private messages","Text added before each message"],announce:["Announcements","Text added before each one"],teamannounce:["Team announcements"],alert:["Alerts"],wanted:["Wanted levels","Highest level allowed, 1 to 3"],radio:["Radio"],weather:["Weather"],speedlimit:["Speed limit"],setmessage:["Pinned message"],countdown:["Countdown"],ranks:["Staff ranks"],custom:["Other commands"],log:["Action log","Discord webhook address"],sessions:["SSU & Events","Optional webhook for the website buttons"],shifts:["Shifts"],warnings:["Warnings"]};
 async function modules(){
   const d=await call("hub",{action:"modules",server:sid()}),owner=me()?.role==="owner";
   $("mods").replaceChildren(...Object.entries(MODS).map(([k,[name,hint]])=>{
@@ -230,9 +231,9 @@ async function modules(){
     const set=mk("input",{placeholder:hint||"",value:m.setting||"",disabled:!owner,hidden:!hint,type:["log","sessions","events"].includes(k)?"password":"text"});a.append(set);
     const box=mk("div",{className:"roles"}),ids=new Set(m.roles||[]);
     if(k!=="log")d.roles.forEach(r=>{const c=mk("input",{type:"checkbox",checked:ids.has(r.id),disabled:!owner}),l=mk("label",{});c.onchange=()=>{c.checked?ids.add(r.id):ids.delete(r.id);save()};l.append(c," "+r.name);box.append(l)});
-    a.append(box);if(k==="sessions"||k==="events")a.append(styler(k,d,owner));
+    a.append(box);if(k==="sessions"){a.className="wide";a.append(Object.assign(document.createElement("p"),{textContent:"Send these in Discord with /ssu, then choose Start Up, Vote, Shutdown or Event."}),styler("sessions",d,owner),styler("events",d,owner))}
     const save=async()=>say((await call("hub",{action:"save",server:sid(),module:k,enabled:on.checked,roles:[...ids],setting:set.value.trim()})).text);
-    on.onchange=set.onchange=save;return a}))}
+    on.onchange=set.onchange=save;return a}));const w=$("mods").querySelector(".wide");if(w)$("mods").prepend(w)}
 const hub=(action,extra)=>call("hub",{action,server:sid(),...extra});
 function ticks(on){const d=document.createElement("div");d.className="ticks";Object.entries(MODS).filter(([k])=>k!=="log").forEach(([k,[n]])=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=k;c.checked=on.includes(k);l.append(c," "+n);d.append(l)});return d}
 const picked=d=>[...d.querySelectorAll("input:checked")].map(c=>c.value);
@@ -249,7 +250,7 @@ async function records(){const d=await hub("records");table("recs",["When","Type
 async function add(kind,data){say((await hub("add",{kind,data})).text);records()}
 document.querySelectorAll("[data-ssu]").forEach(b=>b.onclick=()=>add("sessions",b.dataset.ssu+": "+($("ssu").value.trim()||"Server "+b.dataset.ssu.toLowerCase())));
 document.querySelectorAll("[data-shift]").forEach(b=>b.onclick=()=>add("shifts",b.dataset.shift));
-$("eadd").onclick=()=>{const t=$("etitle").value.trim(),w=Date.parse($("etime").value);if(!t||!w)return say("Add an event name and time");add("events",`${t} at <t:${w/1000}:F> ${$("einfo").value.trim()}`)};
+$("eadd").onclick=()=>{const t=$("etitle").value.trim(),w=Date.parse($("etime").value);if(!t||!w)return say("Add an event name and time");add("sessions",`Event: ${t} at <t:${w/1000}:F> ${$("einfo").value.trim()}`)};
 $("wadd").onclick=()=>$("wname").value.trim()&&$("wwhy").value.trim()?add("warnings",$("wname").value.trim()+": "+$("wwhy").value.trim()):say("Add a player and a reason");
 const code=new URLSearchParams(location.search).get("join");
 if(code){sessionStorage.oxjoin=code;history.replaceState(null,"",location.pathname+location.hash)}
@@ -258,7 +259,7 @@ sb.auth.onAuthStateChange((_e,s)=>{if(s)setTimeout(()=>{token=s.access_token;joi
 const STYLE={title:"",text:"",colour:"#4f7cff",image:"",footer:"",ping:"",channel:""};
 function styler(kind,d,owner){
   const v={...STYLE,title:kind==="sessions"?"Server {state}":"{name}",text:kind==="sessions"?"{message}":"{message}\nWhen: {time}",...d.modules["style_"+kind]};
-  const box=document.createElement("details"),sum=document.createElement("summary"),view=document.createElement("div"),f={};sum.textContent="Embed design";box.append(sum);view.className="embed";
+  const box=document.createElement("details"),sum=document.createElement("summary"),view=document.createElement("div"),f={};sum.textContent=kind==="sessions"?"SSU embed (start up, vote, shutdown)":"Event embed";box.open=true;box.append(sum);view.className="embed";
   const draw=()=>{view.style.borderColor=f.colour.value;view.replaceChildren(...[["b",f.title.value],["p",f.text.value],["small",f.footer.value]].map(([t,x])=>Object.assign(document.createElement(t),{textContent:x})))};
   [["title","Title"],["text","Message"],["colour","Colour"],["image","Image link (https)"],["footer","Footer"],["ping","Role to ping"],["channel","Channel ID (empty = where the command is used)"]].forEach(([k,label])=>{
     const l=document.createElement("label"),e=document.createElement(k==="text"?"textarea":k==="ping"?"select":"input");
