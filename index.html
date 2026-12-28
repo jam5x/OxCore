@@ -51,6 +51,7 @@ section[data-t]{animation:fade .35s}@keyframes fade{from{opacity:0;transform:tra
 .ticks{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}#team article{margin-bottom:12px}#team button{margin-right:8px}
 #mods details label{display:block;margin:8px 0;color:var(--dim)}#mods textarea,#mods select{width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}.embed{border-left:4px solid;background:var(--bg);border-radius:6px;padding:10px 14px;margin:10px 0;white-space:pre-wrap}.embed p{margin:6px 0}
 #mods .wide{grid-column:1/-1}.wide input:not([type=checkbox]):not([type=color]){width:100%}
+#mods{grid-template-columns:1fr}#mods>details{margin:0}#mods summary{font-size:16px}#mods summary small{float:right}#mods h4{margin:16px 0 8px}#mods details input:not([type=checkbox]):not([type=color]),#mods details>select{width:100%;margin:4px 0}
 </style></head><body><div id="bar"></div>
 <header><h1>OxCore</h1><select id="srv" hidden aria-label="Server"></select><button id="switch" hidden>Switch server</button><button id="logout" hidden>Log out</button></header>
 <section id="hero">
@@ -223,17 +224,62 @@ function picker(){$("app").hidden=$("switch").hidden=$("srv").hidden=true;$("pic
 function enter(t){$("pick").hidden=true;$("app").hidden=$("switch").hidden=false;show(t)}
 $("switch").onclick=picker;
 const MODS={players:["Player list"],kick:["Kick"],ban:["Ban","Default length, e.g. 7d"],unban:["Unban"],pm:["Private messages","Text added before each message"],announce:["Announcements","Text added before each one"],teamannounce:["Team announcements"],alert:["Alerts"],wanted:["Wanted levels","Highest level allowed, 1 to 3"],radio:["Radio"],weather:["Weather"],speedlimit:["Speed limit"],setmessage:["Pinned message"],countdown:["Countdown"],ranks:["Staff ranks"],custom:["Other commands"],log:["Action log","Discord webhook address"],sessions:["SSU & Events","Optional webhook for the website buttons"],shifts:["Shifts"],warnings:["Warnings"]};
+const msg=c=>(p,t)=>t&&c+" "+t, pl=c=>(p,t)=>p&&t&&c+" "+p+" "+t;
+const ban=d=>(p,t)=>p&&t&&`ban ${p} ${t} ${d}`;
+const ACT={
+players:{b:[["Refresh list",()=>live()],["Download CSV",()=>$("csv").click()],["Open tracker",()=>show("Tracker")],["Open map",()=>show("Map")]]},
+kick:{who:1,pre:["RDM","VDM","Fail RP","Trolling","AFK","Staff disrespect"],b:[["Kick",pl("kick")]]},
+ban:{who:1,pre:["RDM","VDM","Exploiting","Ban evasion","Harassment"],b:[["1 day",ban("1d")],["3 days",ban("3d")],["7 days",ban("7d")],["30 days",ban("30d")],["Open ban list",()=>show("Bans")]]},
+unban:{b:[["Unban typed name",msg("unban")],["Open ban list",()=>show("Bans")]]},
+pm:{who:1,pre:["Please follow the server rules","Please come to a staff sit","This is your verbal warning","Thank you for playing"],b:[["Send PM",pl("pm")]]},
+announce:{pre:["Please read the server rules","Join our Discord","Staff are online, use mod call for help","Server restarting soon"],b:[["Announce",msg("announce")]]},
+teamannounce:{pre:["Police briefing now","All units report in"],b:[["Police",msg("teamannounce Police")],["Ambulance",msg("teamannounce Ambulance")],["Fire",msg("teamannounce Fire")],["Highways",msg("teamannounce Highways")],["Civilian",msg("teamannounce Civilian")]]},
+alert:{pre:["Severe weather warning","Major incident, avoid the area"],b:[["Send alert",msg("alert")]]},
+wanted:{who:1,b:[["Level 1",p=>p&&`wanted ${p} 1`],["Level 2",p=>p&&`wanted ${p} 2`],["Level 3",p=>p&&`wanted ${p} 3`]]},
+radio:{pre:["Radio check","Return to base","Backup required"],b:[["Police",msg("radio Police")],["Ambulance",msg("radio Ambulance")],["Fire",msg("radio Fire")],["Highways",msg("radio Highways")],["Dispatch",msg("radio Dispatch")]]},
+weather:{b:["Clear","Rain","Snow","Thunderstorm"].map(w=>[w,()=>"weather "+w])},
+speedlimit:{b:[20,30,40,50,60,70].map(n=>[n+" mph",()=>"speedlimit "+n])},
+setmessage:{pre:["Welcome! Read the rules before playing","Staff applications are open"],b:[["Pin message",msg("setmessage")]]},
+countdown:{b:[10,30,60,120].map(n=>[n+" seconds",()=>"countdown "+n])},
+ranks:{b:[["Manage in-game staff",()=>show("Staff")]]},
+custom:{pre:[],b:[["Run typed command",(p,t)=>t]]},
+log:{b:[["Open logs",()=>show("Logs")]]},
+sessions:{pre:["Server start up, join now!","Vote for a session","Server shutting down, thanks for playing"],b:[["Start up",(p,t)=>{t&&add("sessions","Start Up: "+t)}],["Vote",(p,t)=>{t&&add("sessions","Vote: "+t)}],["Shutdown",(p,t)=>{t&&add("sessions","Shutdown: "+t)}],["Schedule event",()=>show("SSU & Events")]]},
+shifts:{b:[["Start shift",()=>{add("shifts","Started shift")}],["End shift",()=>{add("shifts","Ended shift")}],["History",()=>show("SSU & Events")]]},
+warnings:{who:1,pre:["RDM","VDM","Fail RP"],b:[["Log warning",(p,t)=>{p&&t&&add("warnings",p+": "+t)}],["History",()=>show("SSU & Events")]]}};
+const make=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 async function modules(){
-  const d=await call("hub",{action:"modules",server:sid()}),owner=me()?.role==="owner";
+  const d=await hub("modules"),owner=me()?.role==="owner";
   $("mods").replaceChildren(...Object.entries(MODS).map(([k,[name,hint]])=>{
-    const m=d.modules[k]||{},a=document.createElement("article"),mk=(tag,props)=>Object.assign(document.createElement(tag),props);
-    const on=mk("input",{type:"checkbox",checked:m.enabled!==false,disabled:!owner}),head=mk("label",{});head.append(on," ",mk("b",{textContent:name}));a.append(head);
-    const set=mk("input",{placeholder:hint||"",value:m.setting||"",disabled:!owner,hidden:!hint,type:["log","sessions","events"].includes(k)?"password":"text"});a.append(set);
-    const box=mk("div",{className:"roles"}),ids=new Set(m.roles||[]);
-    if(k!=="log")d.roles.forEach(r=>{const c=mk("input",{type:"checkbox",checked:ids.has(r.id),disabled:!owner}),l=mk("label",{});c.onchange=()=>{c.checked?ids.add(r.id):ids.delete(r.id);save()};l.append(c," "+r.name);box.append(l)});
-    a.append(box);if(k==="sessions"){a.className="wide";a.append(Object.assign(document.createElement("p"),{textContent:"Send these in Discord with /ssu, then choose Start Up, Vote, Shutdown or Event."}),styler("sessions",d,owner),styler("events",d,owner))}
-    const save=async()=>say((await call("hub",{action:"save",server:sid(),module:k,enabled:on.checked,roles:[...ids],setting:set.value.trim()})).text);
-    on.onchange=set.onchange=save;return a}));const w=$("mods").querySelector(".wide");if(w)$("mods").prepend(w)}
+    const m=d.modules[k]||{},A=ACT[k],store="oxmod:"+sid()+":"+k;
+    let L;try{L=JSON.parse(localStorage[store]||"{}")}catch{L={}}
+    const pre=L.pre??A.pre,state=make("small",{textContent:m.enabled===false?"Off":"On"});
+    const box=make("details",{},make("summary",{},name+" ",state));
+    const who=make("select",{}),text=make("input",{placeholder:"Type a reason, message or name"});
+    const fill=()=>{const v=who.value;who.replaceChildren(new Option("Choose player",""),...(data.Players||[]).map(p=>new Option(p.Username,p.Username)));who.value=v};
+    fill();who.onfocus=fill;
+    box.append(make("h4",{textContent:"Actions"}));
+    if(A.who)box.append(who);
+    if(pre){const s=make("select",{},new Option("Presets",""),...pre.map(x=>new Option(x,x)));s.onchange=()=>text.value=s.value;box.append(s,text)}
+    else if(k==="unban")box.append(text);
+    box.append(make("div",{className:"row"},...A.b.map(([label,fn])=>btn(label,()=>{
+      const before=text.value.trim(),c=fn(who.value,before);
+      if(typeof c==="string"&&c){if(!L.confirm||confirm("Run: "+c))send(c)}
+      else if(c===""||c===undefined&&(A.who&&!who.value))say("Choose a player or type something first")}))));
+    box.append(make("h4",{textContent:"Settings"}));
+    const on=make("input",{type:"checkbox",checked:m.enabled!==false,disabled:!owner});
+    const set=make("input",{placeholder:hint||"",value:m.setting||"",disabled:!owner,hidden:!hint,type:k==="log"||k==="sessions"?"password":"text"});
+    const ids=new Set(m.roles||[]),roles=make("div",{className:"roles"});
+    const save=async()=>{state.textContent=on.checked?"On":"Off";say((await hub("save",{module:k,enabled:on.checked,roles:[...ids],setting:set.value.trim()})).text)};
+    on.onchange=set.onchange=save;
+    d.roles.forEach(r=>{const c=make("input",{type:"checkbox",checked:ids.has(r.id),disabled:!owner});c.onchange=()=>{c.checked?ids.add(r.id):ids.delete(r.id);save()};roles.append(make("label",{},c," "+r.name))});
+    box.append(make("label",{},on," Module turned on"),set);
+    if(k!=="log")box.append(make("p",{textContent:d.roles.length?"Discord roles that can use it in the bot:":"Run /sync in Discord to load your roles."}),roles);
+    const ask=make("input",{type:"checkbox",checked:!!L.confirm});ask.onchange=()=>{L.confirm=ask.checked;localStorage[store]=JSON.stringify(L)};
+    box.append(make("label",{},ask," Ask me to confirm before running (this browser)"));
+    if(pre){const ed=make("textarea",{rows:4,value:pre.join("\n")});box.append(make("label",{},"My presets, one per line (this browser)",ed),btn("Save presets",()=>{L.pre=ed.value.split("\n").map(x=>x.trim()).filter(Boolean);localStorage[store]=JSON.stringify(L);modules()}))}
+    if(k==="sessions")box.append(make("p",{textContent:"Send the designed embeds in Discord with /ssu."}),styler("sessions",d,owner),styler("events",d,owner));
+    return box}))}
 const hub=(action,extra)=>call("hub",{action,server:sid(),...extra});
 function ticks(on){const d=document.createElement("div");d.className="ticks";Object.entries(MODS).filter(([k])=>k!=="log").forEach(([k,[n]])=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=k;c.checked=on.includes(k);l.append(c," "+n);d.append(l)});return d}
 const picked=d=>[...d.querySelectorAll("input:checked")].map(c=>c.value);
@@ -259,7 +305,7 @@ sb.auth.onAuthStateChange((_e,s)=>{if(s)setTimeout(()=>{token=s.access_token;joi
 const STYLE={title:"",text:"",colour:"#4f7cff",image:"",footer:"",ping:"",channel:""};
 function styler(kind,d,owner){
   const v={...STYLE,title:kind==="sessions"?"Server {state}":"{name}",text:kind==="sessions"?"{message}":"{message}\nWhen: {time}",...d.modules["style_"+kind]};
-  const box=document.createElement("details"),sum=document.createElement("summary"),view=document.createElement("div"),f={};sum.textContent=kind==="sessions"?"SSU embed (start up, vote, shutdown)":"Event embed";box.open=true;box.append(sum);view.className="embed";
+  const box=document.createElement("details"),sum=document.createElement("summary"),view=document.createElement("div"),f={};sum.textContent=kind==="sessions"?"SSU embed (start up, vote, shutdown)":"Event embed";box.append(sum);view.className="embed";
   const draw=()=>{view.style.borderColor=f.colour.value;view.replaceChildren(...[["b",f.title.value],["p",f.text.value],["small",f.footer.value]].map(([t,x])=>Object.assign(document.createElement(t),{textContent:x})))};
   [["title","Title"],["text","Message"],["colour","Colour"],["image","Image link (https)"],["footer","Footer"],["ping","Role to ping"],["channel","Channel ID (empty = where the command is used)"]].forEach(([k,label])=>{
     const l=document.createElement("label"),e=document.createElement(k==="text"?"textarea":k==="ping"?"select":"input");
